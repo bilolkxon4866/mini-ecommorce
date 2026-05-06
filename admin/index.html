@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniShop — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #242424;
+      --border: #2e2e2e;
+      --accent: #e8ff47;
+      --accent2: #47ffd4;
+      --danger: #ff4747;
+      --warning: #ffaa47;
+      --text: #f0f0f0;
+      --text2: #888;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ===== LOGIN ===== */
+    #login-screen {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .login-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .login-box .logo {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .login-box h2 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .login-box p {
+      color: var(--text2);
+      font-size: 14px;
+      margin-bottom: 32px;
+    }
+
+    /* ===== SIDEBAR ===== */
+    #app { display: none; width: 100%; }
+
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-logo span {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-logo h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.15s;
+      margin-bottom: 4px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover { color: var(--text); background: var(--surface2); }
+
+    .nav-item.active {
+      color: var(--bg);
+      background: var(--accent);
+    }
+
+    .nav-item.active i { color: var(--bg); }
+
+    .nav-item i { width: 18px; text-align: center; font-size: 15px; }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border-radius: var(--radius);
+    }
+
+    .admin-avatar {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: var(--bg);
+    }
+
+    .admin-info { flex: 1; }
+    .admin-info .name { font-size: 13px; font-weight: 600; }
+    .admin-info .role { font-size: 11px; color: var(--accent); font-family: 'IBM Plex Mono', monospace; }
+
+    /* ===== MAIN ===== */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      padding: 32px;
+      min-height: 100vh;
+    }
+
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .page-header h2 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .page-header p { color: var(--text2); font-size: 14px; margin-top: 2px; }
+
+    /* ===== STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .stat-card.yellow::before { background: var(--accent); }
+    .stat-card.green::before { background: var(--accent2); }
+    .stat-card.red::before { background: var(--danger); }
+    .stat-card.orange::before { background: var(--warning); }
+
+    .stat-icon {
+      font-size: 20px;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+
+    .stat-card.yellow .stat-icon { color: var(--accent); }
+    .stat-card.green .stat-icon { color: var(--accent2); }
+    .stat-card.red .stat-icon { color: var(--danger); }
+    .stat-card.orange .stat-icon { color: var(--warning); }
+
+    .stat-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-label { font-size: 13px; color: var(--text2); }
+
+    /* ===== INPUTS ===== */
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select option { background: var(--surface2); }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-primary:hover { opacity: 0.85; }
+
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { opacity: 0.85; }
+
+    .btn-ghost {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--text2); }
+
+    .btn-sm { padding: 6px 14px; font-size: 13px; }
+
+    /* ===== TABLE ===== */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead { background: var(--surface2); }
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-top: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: var(--surface2); }
+
+    .td-actions { display: flex; gap: 8px; }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .badge-pending { background: rgba(255,170,71,0.15); color: var(--warning); }
+    .badge-shipped { background: rgba(71,255,212,0.15); color: var(--accent2); }
+    .badge-delivered { background: rgba(232,255,71,0.15); color: var(--accent); }
+    .badge-cancelled { background: rgba(255,71,71,0.15); color: var(--danger); }
+
+    /* ===== PRODUCT FORM PANEL ===== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title i { color: var(--accent); }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .modal h3 { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      color: var(--text2);
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* ===== PRODUCT IMAGE PREVIEW ===== */
+    .img-preview {
+      width: 64px; height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--surface2);
+    }
+
+    /* ===== EMPTY ===== */
+    .empty {
+      text-align: center;
+      padding: 48px;
+      color: var(--text2);
+    }
+
+    .empty i { font-size: 40px; margin-bottom: 12px; opacity: 0.3; }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      font-size: 14px;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    #toast.success { border-left: 3px solid var(--accent); }
+    #toast.error { border-left: 3px solid var(--danger); }
+
+    /* ===== SEARCH ===== */
+    .search-bar {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-bar i {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text2);
+      font-size: 14px;
+    }
+
+    .search-bar input {
+      padding-left: 40px;
+    }
+
+    /* ===== LOGOUT BTN ===== */
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      color: var(--text2);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      width: 100%;
+      border-radius: var(--radius);
+      transition: all 0.15s;
+      margin-top: 8px;
+    }
+
+    .logout-btn:hover { color: var(--danger); background: rgba(255,71,71,0.08); }
+  </style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo">MiniShop</div>
+    <h2>Admin Panel</h2>
+    <p>Kirish uchun admin email va parolingizni yozing</p>
+
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="admin@example.com">
+    </div>
+    <div class="form-group">
+      <label>Parol</label>
+      <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter') adminLogin()">
+    </div>
+    <div id="login-error" style="color:var(--danger);font-size:13px;margin-bottom:12px;display:none;"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="adminLogin()">
+      <i class="fas fa-sign-in-alt"></i> Kirish
+    </button>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span>Admin Panel</span>
+      <h1>MiniShop</h1>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('products')" id="nav-products">
+        <i class="fas fa-box"></i> Mahsulotlar
+      </button>
+      <button class="nav-item" onclick="showPage('orders')" id="nav-orders">
+        <i class="fas fa-shopping-bag"></i> Buyurtmalar
+      </button>
+      <button class="nav-item" onclick="showPage('users')" id="nav-users">
+        <i class="fas fa-users"></i> Foydalanuvchilar
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-badge">
+        <div class="admin-avatar" id="admin-avatar">A</div>
+        <div class="admin-info">
+          <div class="name" id="admin-name">Admin</div>
+          <div class="role">SUPERADMIN</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="adminLogout()">
+        <i class="fas fa-sign-out-alt"></i> Chiqish
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Umumiy ko'rsatkichlar</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadStats()">
+          <i class="fas fa-sync-alt"></i> Yangilash
+        </button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card yellow">
+          <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+          <div class="stat-value" id="stat-revenue">—</div>
+          <div class="stat-label">Jami daromad ($)</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+          <div class="stat-value" id="stat-orders">—</div>
+          <div class="stat-label">Buyurtmalar</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-box"></i></div>
+          <div class="stat-value" id="stat-products">—</div>
+          <div class="stat-label">Mahsulotlar</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-value" id="stat-users">—</div>
+          <div class="stat-label">Foydalanuvchilar</div>
+        </div>
+      </div>
+
+      <!-- So'nggi buyurtmalar -->
+      <div class="panel">
+        <div class="panel-title"><i class="fas fa-clock"></i> So'nggi buyurtmalar</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#ID</th>
+                <th>Foydalanuvchi</th>
+                <th>Summa</th>
+                <th>Status</th>
+                <th>Sana</th>
+              </tr>
+            </thead>
+            <tbody id="recent-orders-body">
+              <tr><td colspan="5" class="empty"><i class="fas fa-spinner fa-spin"></i> Yuklanmoqda...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAHSULOTLAR -->
+    <div class="page" id="page-products">
+      <div class="page-header">
+        <div>
+          <h2>Mahsulotlar</h2>
+          <p>Barcha mahsulotlarni boshqarish</p>
+        </div>
+        <button class="btn btn-primary" onclick="openProductModal()">
+          <i class="fas fa-plus"></i> Yangi mahsulot
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Mahsulot nomi bo'yicha qidirish..." oninput="filterProducts(this.value)">
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rasm</th>
+              <th>Nomi</th>
+              <th>Kategoriya</th>
+              <th>Narx</th>
+              <th>Soni</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="products-body">
+            <tr><td colspan="6" class="empty"><i class="fas fa-spinner fa-spin"></i> Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BUYURTMALAR -->
+    <div class="page" id="page-orders">
+      <div class="page-header">
+        <div>
+          <h2>Buyurtmalar</h2>
+          <p>Barcha buyurtmalarni boshqarish</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Foydalanuvchi</th>
+              <th>Summa</th>
+              <th>Status</th>
+              <th>Sana</th>
+              <th>Amallar</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body">
+            <tr><td colspan="6" class="empty"><i class="fas fa-spinner fa-spin"></i> Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FOYDALANUVCHILAR -->
+    <div class="page" id="page-users">
+      <div class="page-header">
+        <div>
+          <h2>Foydalanuvchilar</h2>
+          <p>Ro'yxatdan o'tgan foydalanuvchilar</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Ism</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Qo'shilgan</th>
+            </tr>
+          </thead>
+          <tbody id="users-body">
+            <tr><td colspan="5" class="empty"><i class="fas fa-spinner fa-spin"></i> Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== MAHSULOT MODAL ===== -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeProductModal()"><i class="fas fa-times"></i></button>
+    <h3 id="product-modal-title">Yangi mahsulot qo'shish</h3>
+
+    <input type="hidden" id="edit-product-id">
+
+    <div class="form-group">
+      <label>Mahsulot nomi *</label>
+      <input type="text" id="p-name" placeholder="Masalan: iPhone 15 Pro">
+    </div>
+    <div class="form-group">
+      <label>Tavsif</label>
+      <textarea id="p-desc" placeholder="Mahsulot haqida qisqacha..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Narx ($) *</label>
+        <input type="number" id="p-price" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>Ombordagi soni</label>
+        <input type="number" id="p-stock" placeholder="10">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Kategoriya</label>
+      <input type="text" id="p-category" placeholder="Masalan: Telefonlar">
+    </div>
+    <div class="form-group">
+      <label>Rasm</label>
+      <input type="file" id="p-image-file" accept="image/*" onchange="previewImage(this)">
+      <input type="hidden" id="p-image">
+      <img id="p-image-preview" src="" alt="preview" 
+        style="margin-top:10px;width:100%;height:160px;object-fit:cover;border-radius:8px;display:none;background:var(--surface2)">
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeProductModal()">Bekor qilish</button>
+      <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="saveProduct()">
+        <i class="fas fa-save"></i> Saqlash
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== O'CHIRISH MODAL ===== -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal" style="max-width:360px;text-align:center;">
+    <div style="font-size:40px;margin-bottom:16px;">🗑️</div>
+    <h3>O'chirishni tasdiqlang</h3>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:24px;">Bu mahsulot butunlay o'chiriladi. Qaytarib bo'lmaydi.</p>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeDeleteModal()">Bekor</button>
+      <button class="btn btn-danger" style="flex:1;justify-content:center;" onclick="confirmDelete()">
+        <i class="fas fa-trash"></i> O'chirish
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"></div>
+
+<script>
+  const API = "http://localhost:5000/api";
+  let token = localStorage.getItem("adminToken");
+  let currentUser = JSON.parse(localStorage.getItem("adminUser") || "{}");
+  let allProducts = [];
+  let deleteTargetId = null;
+
+  // ===== INIT =====
+  window.onload = () => {
+    if (token && currentUser.isAdmin) {
+      showApp();
+    }
+  };
+
+  // ===== LOGIN =====
+  async function adminLogin() {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    const errEl = document.getElementById("login-error");
+
+    if (!email || !password) {
+      errEl.textContent = "Email va parolni kiriting!";
+      errEl.style.display = "block";
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!data.token) {
+        errEl.textContent = data.msg || "Email yoki parol noto'g'ri";
+        errEl.style.display = "block";
+        return;
+      }
+
+      if (!data.user.isAdmin) {
+        errEl.textContent = "Siz admin emassiz!";
+        errEl.style.display = "block";
+        return;
+      }
+
+      localStorage.setItem("adminToken", data.token);
+      localStorage.setItem("adminUser", JSON.stringify(data.user));
+      token = data.token;
+      currentUser = data.user;
+      showApp();
+    } catch (err) {
+      errEl.textContent = "Server bilan bog'lanishda muammo!";
+      errEl.style.display = "block";
+    }
+  }
+
+  function showApp() {
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("app").style.display = "flex";
+    document.getElementById("admin-name").textContent = currentUser.name || "Admin";
+    document.getElementById("admin-avatar").textContent = (currentUser.name || "A")[0].toUpperCase();
+    loadStats();
+    loadRecentOrders();
+  }
+
+  function adminLogout() {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminUser");
+    token = null;
+    currentUser = {};
+    document.getElementById("app").style.display = "none";
+    document.getElementById("login-screen").style.display = "flex";
+  }
+
+  // ===== NAVIGATION =====
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`page-${name}`).classList.add('active');
+    document.getElementById(`nav-${name}`).classList.add('active');
+
+    if (name === 'dashboard') { loadStats(); loadRecentOrders(); }
+    if (name === 'products') loadProducts();
+    if (name === 'orders') loadOrders();
+    if (name === 'users') loadUsers();
+  }
+
+  // ===== TOAST =====
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}" style="color:${type === 'success' ? 'var(--accent)' : 'var(--danger)'}"></i> ${msg}`;
+    t.className = type;
+    t.style.display = 'flex';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  // ===== STATS =====
+  async function loadStats() {
+    try {
+      const res = await fetch(`${API}/admin/stats`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const data = await res.json();
+      document.getElementById("stat-revenue").textContent = data.totalRevenue?.toFixed(0) || 0;
+      document.getElementById("stat-orders").textContent = data.totalOrders || 0;
+      document.getElementById("stat-products").textContent = data.totalProducts || 0;
+      document.getElementById("stat-users").textContent = data.totalUsers || 0;
+    } catch (err) {
+      showToast("Statistika yuklanmadi", "error");
+    }
+  }
+
+  // ===== RECENT ORDERS =====
+  async function loadRecentOrders() {
+    try {
+      const res = await fetch(`${API}/admin/orders`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const orders = await res.json();
+      const tbody = document.getElementById("recent-orders-body");
+      const recent = orders.slice(0, 5);
+
+      if (!recent.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><i class="fas fa-inbox"></i><br>Buyurtmalar yo'q</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = recent.map(o => `
+        <tr>
+          <td><span style="font-family:'IBM Plex Mono',monospace;color:var(--text2)">#${o.id}</span></td>
+          <td>${escHtml(o.user?.name || 'Noma\'lum')}<br><span style="font-size:12px;color:var(--text2)">${escHtml(o.user?.email || '')}</span></td>
+          <td><strong>$${o.total}</strong></td>
+          <td><span class="badge badge-${o.status}">${statusLabel(o.status)}</span></td>
+          <td style="color:var(--text2);font-size:13px">${formatDate(o.createdAt)}</td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      showToast("Buyurtmalar yuklanmadi", "error");
+    }
+  }
+
+  // ===== PRODUCTS =====
+  async function loadProducts() {
+    try {
+      const res = await fetch(`${API}/products`);
+      allProducts = await res.json();
+      renderProducts(allProducts);
+    } catch (err) {
+      showToast("Mahsulotlar yuklanmadi", "error");
+    }
+  }
+
+  function renderProducts(products) {
+    const tbody = document.getElementById("products-body");
+    if (!products.length) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><i class="fas fa-box-open"></i><br>Mahsulotlar yo'q</div></td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><img src="${escHtml(p.image || '')}" alt="${escHtml(p.name)}" class="img-preview"
+             onerror="this.src='https://placehold.co/64x64/1a1a1a/888?text=?'"></td>
+        <td><strong>${escHtml(p.name)}</strong></td>
+        <td><span style="color:var(--text2);font-size:13px">${escHtml(p.category || '—')}</span></td>
+        <td><strong style="color:var(--accent)">$${p.price}</strong></td>
+        <td><span style="font-family:'IBM Plex Mono',monospace">${p.stock}</span></td>
+        <td>
+          <div class="td-actions">
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal(${p.id})">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${p.id})">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterProducts(query) {
+    const filtered = allProducts.filter(p =>
+      p.name.toLowerCase().includes(query.toLowerCase())
+    );
+    renderProducts(filtered);
+  }
+
+  // ===== PRODUCT MODAL =====
+  function openProductModal() {
+    document.getElementById("product-modal-title").textContent = "Yangi mahsulot qo'shish";
+    document.getElementById("edit-product-id").value = "";
+    document.getElementById("p-name").value = "";
+    document.getElementById("p-desc").value = "";
+    document.getElementById("p-price").value = "";
+    document.getElementById("p-stock").value = "";
+    document.getElementById("p-category").value = "";
+    document.getElementById("p-image").value = "";
+    document.getElementById("product-modal").classList.add("open");
+  }
+
+  function openEditModal(id) {
+    const p = allProducts.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("product-modal-title").textContent = "Mahsulotni tahrirlash";
+    document.getElementById("edit-product-id").value = p.id;
+    document.getElementById("p-name").value = p.name || "";
+    document.getElementById("p-desc").value = p.description || "";
+    document.getElementById("p-price").value = p.price || "";
+    document.getElementById("p-stock").value = p.stock || "";
+    document.getElementById("p-category").value = p.category || "";
+    document.getElementById("p-image").value = p.image || "";
+    document.getElementById("product-modal").classList.add("open");
+  }
+
+  function closeProductModal() {
+    document.getElementById("product-modal").classList.remove("open");
+  }
+
+async function saveProduct() {
+  const id = document.getElementById("edit-product-id").value;
+  const name = document.getElementById("p-name").value.trim();
+  const price = document.getElementById("p-price").value;
+
+  if (!name || !price) {
+    showToast("Nom va narx majburiy!", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('name', name);
+  formData.append('description', document.getElementById("p-desc").value.trim());
+  formData.append('price', parseFloat(price));
+  formData.append('stock', parseInt(document.getElementById("p-stock").value) || 10);
+  formData.append('category', document.getElementById("p-category").value.trim() || "Boshqa");
+
+  const fileInput = document.getElementById("p-image-file");
+  if (fileInput.files[0]) {
+    formData.append('image', fileInput.files[0]);
+  } else {
+    formData.append('image', document.getElementById("p-image").value);
+  }
+
+  try {
+    const url = id ? `${API}/admin/products/${id}` : `${API}/admin/products`;
+    const method = id ? "PUT" : "POST";
+
+    const res = await fetch(url, {
+      method,
+      headers: { "Authorization": `Bearer ${token}` },
+      body: formData  // Content-Type yo'q — FormData o'zi qo'yadi
+    });
+
+    if (res.ok) {
+      showToast(id ? "Mahsulot yangilandi!" : "Mahsulot qo'shildi!");
+      closeProductModal();
+      loadProducts();
+      loadStats();
+    } else {
+      const data = await res.json();
+      showToast(data.msg || "Xatolik", "error");
+    }
+  } catch (err) {
+    showToast("Server xatosi", "error");
+  }
+}
+
+function previewImage(input) {
+  const preview = document.getElementById("p-image-preview");
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}  
+
+  // ===== DELETE =====
+  function openDeleteModal(id) {
+    deleteTargetId = id;
+    document.getElementById("delete-modal").classList.add("open");
+  }
+
+  function closeDeleteModal() {
+    deleteTargetId = null;
+    document.getElementById("delete-modal").classList.remove("open");
+  }
+
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    try {
+      const res = await fetch(`${API}/admin/products/${deleteTargetId}`, {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      if (res.ok) {
+        showToast("Mahsulot o'chirildi!");
+        closeDeleteModal();
+        loadProducts();
+        loadStats();
+      } else {
+        showToast("O'chirishda xatolik", "error");
+      }
+    } catch (err) {
+      showToast("Server xatosi", "error");
+    }
+  }
+
+  // ===== ORDERS =====
+  async function loadOrders() {
+    try {
+      const res = await fetch(`${API}/admin/orders`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const orders = await res.json();
+      const tbody = document.getElementById("orders-body");
+
+      if (!orders.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><i class="fas fa-inbox"></i><br>Buyurtmalar yo'q</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><span style="font-family:'IBM Plex Mono',monospace;color:var(--text2)">#${o.id}</span></td>
+          <td>${escHtml(o.user?.name || 'Noma\'lum')}<br><span style="font-size:12px;color:var(--text2)">${escHtml(o.user?.email || '')}</span></td>
+          <td><strong>$${o.total}</strong></td>
+          <td><span class="badge badge-${o.status}">${statusLabel(o.status)}</span></td>
+          <td style="color:var(--text2);font-size:13px">${formatDate(o.createdAt)}</td>
+          <td>
+            <select onchange="updateOrderStatus(${o.id}, this.value)" style="width:auto;padding:6px 10px;font-size:13px;">
+              <option value="pending" ${o.status==='pending'?'selected':''}>Kutilmoqda</option>
+              <option value="shipped" ${o.status==='shipped'?'selected':''}>Yo'lda</option>
+              <option value="delivered" ${o.status==='delivered'?'selected':''}>Yetkazildi</option>
+              <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Bekor</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      showToast("Buyurtmalar yuklanmadi", "error");
+    }
+  }
+
+  async function updateOrderStatus(id, status) {
+    try {
+      const res = await fetch(`${API}/admin/orders/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ status })
+      });
+      if (res.ok) {
+        showToast("Status yangilandi!");
+      } else {
+        showToast("Xatolik yuz berdi", "error");
+      }
+    } catch (err) {
+      showToast("Server xatosi", "error");
+    }
+  }
+
+  // ===== USERS =====
+  async function loadUsers() {
+    try {
+      const res = await fetch(`${API}/admin/users`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+      const users = await res.json();
+      const tbody = document.getElementById("users-body");
+
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><i class="fas fa-users"></i><br>Foydalanuvchilar yo'q</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td><span style="font-family:'IBM Plex Mono',monospace;color:var(--text2)">#${u.id}</span></td>
+          <td><strong>${escHtml(u.name)}</strong></td>
+          <td style="color:var(--text2)">${escHtml(u.email)}</td>
+          <td>
+            ${u.isAdmin
+              ? `<span class="badge badge-delivered">Admin</span>`
+              : `<span class="badge" style="background:rgba(255,255,255,0.05);color:var(--text2)">User</span>`
+            }
+          </td>
+          <td style="color:var(--text2);font-size:13px">${formatDate(u.createdAt)}</td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      showToast("Foydalanuvchilar yuklanmadi", "error");
+    }
+  }
+
+  // ===== HELPERS =====
+  function escHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function statusLabel(s) {
+    return { pending: 'Kutilmoqda', shipped: "Yo'lda", delivered: 'Yetkazildi', cancelled: 'Bekor' }[s] || s;
+  }
+
+  function formatDate(d) {
+    if (!d) return '—';
+    return new Date(d).toLocaleDateString('uz-UZ', { day:'2-digit', month:'2-digit', year:'numeric' });
+  }
+
+  // Modal backdrop click
+  document.getElementById("product-modal").addEventListener("click", function(e) {
+    if (e.target === this) closeProductModal();
+  });
+  document.getElementById("delete-modal").addEventListener("click", function(e) {
+    if (e.target === this) closeDeleteModal();
+  });
+</script>
+</body>
+</html>
