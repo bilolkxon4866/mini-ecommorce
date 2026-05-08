@@ -101,48 +101,41 @@
       .replace(/'/g, "&#x27;");
   }
 
-  // ==================== MAHSULOTLAR ====================
-  async function loadProducts() {
-    // FIX #5 kabi: try/catch qo'shildi products routeida ham kerak
-    try {
-      const res = await fetch(`${API}/products${currentCategory ? '?category=' + encodeURIComponent(currentCategory) : ''}`);
-      if (!res.ok) throw new Error("Server xatosi");
-      const products = await res.json();
+// ==================== MAHSULOTLARNI YUKLASH ====================
+async function loadProducts() {
+  try {
+    const res = await fetch(`${API}/products${currentCategory ? '?category=' + encodeURIComponent(currentCategory) : ''}`);
+    if (!res.ok) throw new Error("Server xatosi");
+    const products = await res.json();
 
-      const grid = document.getElementById("products-grid");
+    const grid = document.getElementById("products-grid");
+    if (!Array.isArray(products) || products.length === 0) {
+      grid.innerHTML = `<p class="col-span-3 text-center text-gray-400 py-20 text-xl">Mahsulotlar topilmadi.</p>`;
+      return;
+    }
 
-      if (!Array.isArray(products) || products.length === 0) {
-        grid.innerHTML = `<p class="col-span-3 text-center text-gray-400 py-20 text-xl">Mahsulotlar topilmadi.</p>`;
-        return;
-      }
-
-      // FIX #6: escapeHtml bilan XSS himoya, FIX #8: alt attribute qo'shildi
-      grid.innerHTML = products.map(p => `
-        <div class="bg-white rounded-3xl overflow-hidden shadow hover:shadow-xl transition">
-          <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-64 object-cover bg-gray-100"
-               onerror="this.src='https://placehold.co/400x300?text=Rasm+yo%27q'">
-          <div class="p-6">
-            <h4 class="font-semibold text-xl">${escapeHtml(p.name)}</h4>
-            <p class="text-gray-600 text-sm mt-2">${escapeHtml(p.description)}</p>
-            <div class="mt-6 flex justify-between items-center">
-              <span class="text-3xl font-bold">${escapeHtml(String(p.price))} $</span>
-              <button onclick="addToCart(${Number(p.id)})" 
-                class="bg-indigo-600 text-white px-8 py-3 rounded-2xl hover:bg-indigo-700 transition">
-                Savatga
-              </button>
-            </div>
+    grid.innerHTML = products.map(p => `
+      <div class="bg-white rounded-3xl overflow-hidden shadow hover:shadow-xl transition">
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="w-full h-64 object-cover bg-gray-100"
+             onerror="this.src='https://placehold.co/400x300?text=Rasm+topilmadi'">
+        <div class="p-6">
+          <h4 class="font-semibold text-xl">${escapeHtml(p.name)}</h4>
+          <p class="text-gray-600 text-sm mt-2">${escapeHtml(p.description)}</p>
+          <div class="mt-6 flex justify-between items-center">
+            <span class="text-3xl font-bold">${escapeHtml(String(p.price))} $</span>
+            <button onclick="addToCart(${Number(p.id)})" 
+              class="bg-indigo-600 text-white px-8 py-3 rounded-2xl hover:bg-indigo-700 transition">
+              Savatga
+            </button>
           </div>
         </div>
-      `).join('');
-    } catch (err) {
-      console.error(err);
-      document.getElementById("products-grid").innerHTML = `
-        <p class="col-span-3 text-center text-red-500 py-20 text-xl">
-          Mahsulotlar yuklanmadi.<br>
-          Backend ishlayotganiga ishonch hosil qiling!
-        </p>`;
-    }
+      </div>
+    `).join('');
+  } catch (err) {
+    console.error(err);
+    document.getElementById("products-grid").innerHTML = `<p class="col-span-3 text-center text-red-500 py-20">Xatolik yuz berdi.</p>`;
   }
+}
 
   // ==================== SAVATGA QO'SHISH ====================
   async function addToCart(productId) {
@@ -174,49 +167,54 @@
     }
   }
 
-  // ==================== SAVATNI KO'RSATISH ====================
-  async function showCart() {
-    if (!token) return alert("Avval kirishingiz kerak!");
+// ==================== SAVATNI KO'RSATISH ====================
+async function showCart() {
+  if (!token) return alert("Avval kirishingiz kerak!");
 
-    try {
-      const res = await fetch(`${API}/cart`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      });
+  try {
+    const res = await fetch(`${API}/cart`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
 
-      if (!res.ok) throw new Error("Savat yuklanmadi");
-      const data = await res.json();
+    const data = await res.json();
+    let html = "";
+    let total = 0;
 
-      let html = "";
-      let total = 0;
+    // Backenddan kelayotgan data tuzilishini tekshiramiz
+    const items = data.items || data; 
 
-      if (data.items && data.items.length > 0) {
-        html = data.items.map(item => {
-          const p = item.product;
-          const sum = p.price * item.quantity;
-          total += sum;
-          return `
-            <div class="flex gap-4 border-b pb-4">
-              <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" 
-                   class="w-20 h-20 object-cover rounded-2xl bg-gray-100"
-                   onerror="this.src='https://placehold.co/80x80?text=?'">
-              <div class="flex-1">
-                <h5 class="font-semibold">${escapeHtml(p.name)}</h5>
-                <p class="text-sm text-gray-500">${item.quantity} × ${p.price}$</p>
-              </div>
-              <div class="font-bold">${sum}$</div>
-            </div>`;
-        }).join("");
-      } else {
-        html = `<p class="text-center py-16 text-gray-400">Savat bo'sh</p>`;
-      }
+    if (Array.isArray(items) && items.length > 0) {
+      html = items.map(item => {
+        // Sequelize bilan bog'langanda mahsulot odatda 'Product' kalitida keladi
+        const p = item.Product || item.product; 
+        if(!p) return ""; // Agar mahsulot topilmasa o'tkazib yuborish
 
-      document.getElementById("cart-items").innerHTML = html;
-      document.getElementById("cart-total").textContent = `${total} $`;
-      document.getElementById("cart-modal").classList.remove("hidden");
-    } catch (err) {
-      alert("Savatni yuklashda xatolik!");
+        const sum = p.price * item.quantity;
+        total += sum;
+        return `
+          <div class="flex gap-4 border-b pb-4">
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}"
+                 class="w-20 h-20 object-cover rounded-2xl bg-gray-100"
+                 onerror="this.src='https://placehold.co/80x80?text=?'">
+            <div class="flex-1">
+              <h5 class="font-semibold">${escapeHtml(p.name)}</h5>
+              <p class="text-sm text-gray-500">${item.quantity} × ${p.price}$</p>
+            </div>
+            <div class="font-bold">${sum}$</div>
+          </div>`;
+      }).join("");
+    } else {
+      html = `<p class="text-center py-16 text-gray-400">Savat bo'sh</p>`;
     }
+
+    document.getElementById("cart-items").innerHTML = html;
+    document.getElementById("cart-total").textContent = `${total} $`;
+    document.getElementById("cart-modal").classList.remove("hidden");
+  } catch (err) {
+    console.error(err);
+    alert("Savatni yuklashda xatolik!");
   }
+}
 
   function hideCart() {
     document.getElementById("cart-modal").classList.add("hidden");

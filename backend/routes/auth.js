@@ -29,10 +29,10 @@ router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   try {
     const user = await User.findOne({ where: { email } });
-    if (!user) return res.status(400).json({ msg: 'Email yoki parol noto‘g‘ri' });
+    if (!user) return res.status(400).json({ msg: "Email yoki parol noto'g'ri" });
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(400).json({ msg: 'Email yoki parol noto‘g‘ri' });
+    if (!isMatch) return res.status(400).json({ msg: "Email yoki parol noto'g'ri" });
 
     const token = jwt.sign({ id: user.id, isAdmin: user.isAdmin }, process.env.JWT_SECRET, { expiresIn: '7d' });
 

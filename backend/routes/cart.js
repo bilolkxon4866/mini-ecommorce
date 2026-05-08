@@ -10,23 +10,33 @@ router.post('/add', async (req, res) => {
   const { productId } = req.body;
   const userId = req.user.id;
 
-  let cartItem = await Cart.findOne({ where: { userId, productId } });
-  if (cartItem) {
-    cartItem.quantity += 1;
-    await cartItem.save();
-  } else {
-    await Cart.create({ userId, productId, quantity: 1 });
+  try {
+    let cartItem = await Cart.findOne({ where: { userId, productId } });
+    if (cartItem) {
+      cartItem.quantity += 1;
+      await cartItem.save();
+    } else {
+      await Cart.create({ userId, productId, quantity: 1 });
+    }
+    res.json({ msg: "Savatga qo'shildi" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: 'Server xatosi' });
   }
-  res.json({ msg: 'Savatga qo‘shildi' });
 });
 
 router.get('/', async (req, res) => {
   const userId = req.user.id;
-  const cart = await Cart.findAll({
-    where: { userId },
-    include: [{ model: Product, as: 'product' }]
-  });
-  res.json({ items: cart });
+  try {
+    const cart = await Cart.findAll({
+      where: { userId },
+      include: [{ model: Product, as: 'product' }]
+    });
+    res.json({ items: cart });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: 'Server xatosi' });
+  }
 });
 
 module.exports = router;
